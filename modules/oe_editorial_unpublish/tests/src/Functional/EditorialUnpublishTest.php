@@ -6,11 +6,14 @@ namespace Drupal\Tests\oe_editorial_unpublish\Functional;
 
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
+use OpenEuropa\TestingUtilities\Traits\CachedDatabaseInstallTrait;
 
 /**
  * Tests the unpublishing form for nodes.
  */
 class EditorialUnpublishTest extends BrowserTestBase {
+
+  use CachedDatabaseInstallTrait;
 
   /**
    * The test node.
@@ -30,15 +33,22 @@ class EditorialUnpublishTest extends BrowserTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'user',
+    'block',
+    'entity_version',
+    'field',
     'node',
-    'system',
     'oe_editorial',
     'oe_editorial_corporate_workflow',
-    'oe_editorial_workflow_demo',
-    'oe_editorial_unpublish_test',
-    'entity_version',
+    'oe_editorial_corporate_workflow_test',
     'oe_editorial_entity_version',
+    'oe_editorial_unpublish_test',
+    'oe_editorial_workflow_demo',
+    'oe_link_lists',
+    'oe_link_lists_test',
+    'options',
+    'system',
+    'text',
+    'user',
   ];
 
   /**
@@ -50,6 +60,7 @@ class EditorialUnpublishTest extends BrowserTestBase {
    * {@inheritdoc}
    */
   public function setUp(): void {
+    $this->cacheDbInstall = TRUE;
     parent::setUp();
 
     $entity_type_manager = $this->container->get('entity_type.manager');

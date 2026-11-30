@@ -7,28 +7,25 @@ drupal:
   database:
     host: "mysql"
     port: "3306"
-    name: "oe_editorial"
+    name: "drupal"
     user: "root"
     password: ""
   post_install:
     # Prepare the instance.
-    - "./vendor/bin/drush en toolbar -y"
-    - "./vendor/bin/drush theme:enable olivero -y"
-    - "./vendor/bin/drush theme:enable claro -y"
-    - "./vendor/bin/drush config-set system.theme default olivero -y"
-    - "./vendor/bin/drush config-set system.theme admin claro -y"
-    - "./vendor/bin/drush config-set node.settings use_admin_theme 1 -y"
+    - { task: "exec", command: "./vendor/bin/drush en toolbar -y" }
+    - { task: "exec", command: "./vendor/bin/drush theme:enable olivero -y" }
+    - { task: "exec", command: "./vendor/bin/drush theme:enable claro -y" }
+    - { task: "exec", command: "./vendor/bin/drush config-set system.theme default olivero -y" }
+    - { task: "exec", command: "./vendor/bin/drush config-set system.theme admin claro -y" }
+    - { task: "exec", command: "./vendor/bin/drush config-set node.settings use_admin_theme 1 -y" }
     # Enable the modules.
-    - "./vendor/bin/drush en config_devel -y"
-    - "./vendor/bin/drush en oe_editorial_workflow_demo -y"
-    - "./vendor/bin/drush cr"
-  settings:
-    settings:
-      file_scan_ignore_directories:
-        - "node_modules"
-        - "bower_components"
-        - "vendor"
-        - "${drupal.root}"
+    - { task: "exec", command: "./vendor/bin/drush en config_devel -y" }
+    - { task: "exec", command: "./vendor/bin/drush en oe_editorial_workflow_demo -y" }
+    - { task: "exec", command: "./vendor/bin/drush cr" }
+  additional_settings: |
+      $settings['file_scan_ignore_directories'] = array('node_modules', 'bower_components', 'vendor', 'build');
+      $settings['file_private_path'] = 'sites/default/files/private';
+      $settings['extension_discovery_scan_tests'] = TRUE;
 
 selenium:
   host: "http://selenium"
@@ -40,13 +37,28 @@ commands:
     - { task: "run", command: "drupal:symlink-project" }
     - { task: "run", command: "drupal:drush-setup" }
     - { task: "run", command: "drupal:settings-setup" }
-    # Generate settings.testing.php, it will be used when running functional tests.
-    - { task: "process-php", type: "write", config: "drupal.settings", source: "${drupal.root}/sites/default/default.settings.php", destination: "${drupal.root}/sites/default/settings.testing.php", override: true }
     - { task: "run", command: "setup:phpunit" }
-    - { task: "run", command: "setup:behat" }
-    # Generate settings.testing.php, it will be used when running functional tests.
-    - { task: "process-php", type: "write", config: "drupal.settings", source: "${drupal.root}/sites/default/default.settings.php", destination: "${drupal.root}/sites/default/settings.testing.php", override: true }
   setup:phpunit:
     - { task: "process", source: "phpunit.xml.dist", destination: "phpunit.xml" }
-  setup:behat:
-    - { task: "process", source: "behat.yml.dist", destination: "behat.yml" }
+    # Generate settings.testing.php, it will be used when running functional tests.
+    - { task: "remove", file: "build/sites/default/settings.testing.php" }
+    - task: "append"
+      file: "build/sites/default/settings.testing.php"
+      text: |
+          <?php
+              $settings['extension_discovery_scan_tests'] = TRUE;
+  toolkit:code-review:
+      - { task: "exec", command: "./vendor/bin/grumphp run" }
+  toolkit:test-phpunit:
+    - { task: "run", command: "toolkit:test-phpunit" }
+
+toolkit:
+  build:
+    custom-code-folder: '${drupal.root}/modules/custom'
+  lint:
+    eslint:
+      options_yaml: 'no-error-on-unmatched-pattern'
+      options_js: 'no-error-on-unmatched-pattern'
+  test:
+    phpstan:
+      config: phpstan.neon.dist

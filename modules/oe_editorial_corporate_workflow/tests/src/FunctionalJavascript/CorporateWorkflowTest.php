@@ -7,6 +7,7 @@ namespace Drupal\Tests\oe_editorial_corporate_workflow\FunctionalJavascript;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\Tests\oe_editorial\Traits\BatchTrait;
+use OpenEuropa\TestingUtilities\Traits\CachedDatabaseInstallTrait;
 
 /**
  * Tests the corporate workflow logic.
@@ -14,19 +15,28 @@ use Drupal\Tests\oe_editorial\Traits\BatchTrait;
 class CorporateWorkflowTest extends WebDriverTestBase {
 
   use BatchTrait;
+  use CachedDatabaseInstallTrait;
 
   /**
    * {@inheritdoc}
    */
   protected static $modules = [
-    'node',
-    'user',
+    'block',
+    'entity_version',
     'field',
-    'text',
-    'options',
-    'oe_editorial_workflow_demo',
+    'node',
+    'oe_editorial',
     'oe_editorial_corporate_workflow',
     'oe_editorial_corporate_workflow_test',
+    'oe_editorial_entity_version',
+    'oe_editorial_unpublish_test',
+    'oe_editorial_workflow_demo',
+    'oe_link_lists',
+    'oe_link_lists_test',
+    'options',
+    'system',
+    'text',
+    'user',
   ];
 
   /**
@@ -38,6 +48,7 @@ class CorporateWorkflowTest extends WebDriverTestBase {
    * {@inheritdoc}
    */
   public function setUp(): void {
+    $this->cacheDbInstall = TRUE;
     parent::setUp();
 
     $display = EntityViewDisplay::create([

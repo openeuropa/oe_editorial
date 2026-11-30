@@ -7,12 +7,14 @@ namespace Drupal\Tests\oe_editorial_entity_version\Functional;
 use Drupal\Core\Url;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\oe_editorial_corporate_workflow\Traits\CorporateWorkflowTrait;
+use OpenEuropa\TestingUtilities\Traits\CachedDatabaseInstallTrait;
 
 /**
  * Tests the "link lists" version restore form and logic.
  */
 class LinkListsVersionRestoreTest extends BrowserTestBase {
 
+  use CachedDatabaseInstallTrait;
   use CorporateWorkflowTrait;
 
   /**
@@ -40,14 +42,22 @@ class LinkListsVersionRestoreTest extends BrowserTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
-    'user',
-    'system',
+    'block',
     'entity_version',
+    'field',
+    'node',
     'oe_editorial',
     'oe_editorial_corporate_workflow',
+    'oe_editorial_corporate_workflow_test',
     'oe_editorial_entity_version',
+    'oe_editorial_unpublish_test',
+    'oe_editorial_workflow_demo',
     'oe_link_lists',
     'oe_link_lists_test',
+    'options',
+    'system',
+    'text',
+    'user',
   ];
 
   /**
@@ -59,6 +69,7 @@ class LinkListsVersionRestoreTest extends BrowserTestBase {
    * {@inheritdoc}
    */
   public function setUp(): void {
+    $this->cacheDbInstall = TRUE;
     parent::setUp();
 
     $this->entityTypeManager = $this->container->get('entity_type.manager');
